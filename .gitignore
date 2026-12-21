@@ -9,8 +9,10 @@ landing/
 # Dependencias de Node (pnpm)
 node_modules/
 
-# CSS generado por Tailwind (pnpm build / pnpm install) desde src/css/app.css
-public/assets/css/app.css
+# Next.js: caché de compilación y sitio estático generado (pnpm build)
+.next/
+out/
+next-env.d.ts
 
 # Respaldos locales (p. ej. tmp/version-bootstrap)
 tmp/

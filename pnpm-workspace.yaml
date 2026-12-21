@@ -1,5 +1,5 @@
 # Configuración de pnpm.
-# @parcel/watcher (usado por `tailwindcss --watch`) trae binarios precompilados;
-# su script de instalación solo compila desde el código fuente si se pide. No hace falta ejecutarlo.
+# Ninguna dependencia actual necesita scripts de instalación: sharp (de Next) usa binarios
+# precompilados (@img/sharp-*). Si pnpm avisa de un script nuevo, decide aquí si se permite.
 allowBuilds:
   '@parcel/watcher': false

@@ -1,0 +1,54 @@
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+import './globals.css';
+import { person, site } from './data/cv';
+
+export const metadata = {
+  metadataBase: new URL(site.url),
+  title: site.title,
+  description: site.description,
+  authors: [{ name: person.name }],
+  alternates: { canonical: site.url },
+  openGraph: {
+    title: site.title,
+    description: site.ogDescription,
+    type: 'profile',
+    locale: 'es_CL',
+    url: site.url,
+  },
+};
+
+export const viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f6f5f1' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e1513' },
+  ],
+};
+
+// Marca que hay JavaScript (menú móvil, loader y "Volver arriba" dependen de la clase js)
+// y oculta el loader al terminar la carga, con un máximo de 8 s. Va en el <head> y no en un
+// componente para que el loader no quede pegado si la hidratación falla.
+const headScript = `(function(){document.documentElement.classList.add('js');
+var hide=function(){var l=document.getElementById('page-loader');if(l)l.classList.add('is-hidden');};
+window.addEventListener('load',hide);setTimeout(hide,8000);})();`;
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
+      </head>
+      <body className="font-sans text-base">
+        <div id="page-loader" className="page-loader print:hidden" role="status" suppressHydrationWarning>
+          <div className="relative grid place-items-center">
+            <span className="brand-mark" aria-hidden="true">MH</span>
+            <span className="spinner" aria-hidden="true" />
+            <span className="sr-only">Cargando…</span>
+          </div>
+        </div>
+        {children}
+      </body>
+    </html>
+  );
+}
