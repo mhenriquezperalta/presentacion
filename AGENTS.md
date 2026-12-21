@@ -29,18 +29,21 @@ pnpm-workspace.yaml          ← configuración de pnpm (scripts de instalación
 vite.config.js               ← Vite sirve public/ tal cual en desarrollo (root: public)
 .github/workflows/pages.yml  ← despliegue a GitHub Pages en push a main
 .gitlab-ci.yml               ← despliegue a GitLab Pages en la rama por defecto
-landing.zip                  ← copia de la plantilla original; no se usa
+landing.zip                  ← copia de la plantilla original; no se usa (ignorado por git). La carpeta local landing/ está vacía y tampoco se usa
 ```
 
 ## Comandos
+
+Requisitos: Node.js ≥ 22.12 y pnpm 11.17.0 (fijado en `packageManager` de `package.json`).
 
 ```bash
 # Instalar dependencias (también compila el CSS). Obligatorio antes de abrir el sitio.
 pnpm install
 
 # Desarrollo: Tailwind en modo watch + servidor Vite con recarga automática (abre el navegador)
+# Ejecuta en paralelo todos los scripts dev:* (hoy dev:css y dev:server)
 pnpm dev
-pnpm start        # solo el servidor Vite, sin watch ni abrir el navegador
+pnpm start        # solo el servidor Vite en http://localhost:5173 (usa otro puerto si está ocupado), sin watch ni abrir el navegador
 pnpm build        # compila y minifica src/css/app.css → public/assets/css/app.css
 
 # Alternativas (requieren haber ejecutado pnpm install o pnpm build antes)
@@ -48,7 +51,7 @@ cd public && python -m http.server 8000      # http://localhost:8000
 # (o con Laragon: http://localhost/presentacion/public/)
 
 # Vista previa de la versión impresa de la página (Chrome headless)
-chrome --headless=new --no-pdf-header-footer --print-to-pdf=cv.pdf public/index.html
+"C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf=cv.pdf public/index.html
 ```
 
 No hay tests ni linter. Verifica los cambios abriendo la página en escritorio, en móvil (< 768px), en modo oscuro y en vista de impresión.
@@ -87,3 +90,11 @@ URL pública (GitHub Pages): https://mhenriquezperalta.github.io/presentacion/ �
 Espejo en GitLab Pages: https://mhenriquezperalta.gitlab.io/presentacion/ (no es la canónica). El remoto `origin` tiene dos URLs de push (GitHub y GitLab), así que `git push` publica en ambos.
 
 Ambos pipelines ejecutan `pnpm install --frozen-lockfile` y `pnpm build` (que genera `public/assets/css/app.css`) y luego publican `public/`. Si cambias dependencias, sube también `pnpm-lock.yaml` o el pipeline fallará. Un `git push` a `main` despliega en GitHub; en GitLab despliega la rama por defecto. El trabajo nuevo se hace en la rama `develop` y pasa a `main` cuando está listo para publicarse. No hay variables de entorno ni secretos.
+
+Para publicar (confírmalo antes: el push publica en GitHub y GitLab a la vez):
+
+```bash
+git checkout main
+git merge develop
+git push
+```

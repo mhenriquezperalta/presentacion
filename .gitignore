@@ -4,6 +4,7 @@
 
 # Copia de la plantilla original
 landing.zip
+landing/
 
 # Dependencias de Node (pnpm)
 node_modules/
