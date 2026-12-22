@@ -6,30 +6,30 @@ Guía para agentes de código (Claude Code, Codex, Cursor, Copilot, etc.) que tr
 
 ## Qué es
 
-Sitio de **presentación y currículum** de Manuel Alejandro Henríquez Peralta (Ingeniero en Informática). Una sola página en español, con estilos en **Tailwind CSS 4** compilados con su CLI. Todas las dependencias se gestionan con **pnpm**. Se publica en GitHub Pages y GitLab Pages desde la carpeta `public/`.
+Sitio de **presentación y currículum** de Manuel Alejandro Henríquez Peralta (Ingeniero en Informática). Una sola página, en español (`/`) y en inglés (`/en/`). Todas las dependencias se gestionan con **pnpm**. Se publica en GitHub Pages y GitLab Pages.
 
-La versión anterior con Bootstrap 5.3.8 está respaldada localmente en `tmp/version-bootstrap/` (ignorada por git) y en el historial (commit `ebb38f5`).
+**Interfaz publicada**: la propuesta «Ficha de candidato» (azul marino + azul, modo claro y oscuro automático), pensada para reclutadores: propuesta de valor y ficha rápida arriba, luego qué aporta, trayectoria, stack, formación y una llamada a contactar. Hecha con **Next.js 16** (App Router, React 19) y **Tailwind CSS 4**, exportada como sitio estático. Se desarrolló en `dev_nextjs_ficha` y Manuel la eligió en diciembre de 2026; desde entonces está en `develop` y `main`. Las propuestas descartadas quedan sin publicar en `dev_nextjs` («Editorial técnico», Next) y `dev_nuxtjs` (Nuxt).
 
 ## Estructura
 
 ```
-src/css/app.css              ← hoja de estilos FUENTE (Tailwind): colores, componentes, loader, modal, impresión
-public/                      ← lo único que se publica
-  index.html                 ← todo el contenido (CV completo), maquetado con clases de Tailwind
-  assets/
-    css/app.css              ← CSS GENERADO por Tailwind (pnpm build); no versionado, no se edita a mano
-    js/script.js             ← año del footer, "Volver arriba", menú móvil, sección activa y modal del CV
-    img/                     ← imágenes del sitio (vacía por ahora; el favicon es un SVG inline)
-    docs/Curriculum_Vitae_Manuel_Henriquez.pdf ← CV que muestra el botón "Ver CV (PDF)"
+app/
+  (es)/layout.jsx, (es)/page.jsx        ← versión en español (/)
+  (en)/layout.jsx, (en)/en/page.jsx     ← versión en inglés (/en/); dos layouts raíz para que cada una tenga su lang
+  globals.css                ← Tailwind 4: colores claro/oscuro, componentes, loader, modal, impresión
+  data/cv.js                 ← TODO el contenido del CV en español (textos, cargos, cursos, enlaces, menú, JSON-LD) y `ui` (textos de la interfaz)
+  data/cv.en.js              ← su traducción al inglés, con la misma forma
+  data/content.js            ← { es, en } y la ruta de cada versión (pageHref)
+  components/                ← SiteShell (<html>, metadatos, fuentes, script del <head>, loader) y CvPage (la página completa) son de servidor;
+                               de cliente: SiteHeader (menú + sección activa), LangSwitch (botón de idioma), ThemeToggle (botón de tema), BackToTop, CvModal (CvProvider + CvLink)
+  icon.svg                   ← favicon "MH"
+public/                      ← archivos estáticos servidos tal cual en la raíz
+  assets/docs/Curriculum_Vitae_Manuel_Henriquez.pdf ← CV que muestra "Ver CV (PDF)"
   .nojekyll                  ← evita que GitHub Pages procese con Jekyll
+next.config.mjs              ← output: 'export', basePath desde BASE_PATH, trailingSlash
+postcss.config.mjs           ← @tailwindcss/postcss
+out/                         ← sitio generado por pnpm build (ignorado por git); es lo que se publica
 docs/                        ← material fuente, ignorado por git (ver "Privacidad")
-tmp/                         ← respaldos locales, ignorado por git
-package.json / pnpm-lock.yaml ← dependencias de desarrollo (pnpm): tailwindcss, @tailwindcss/cli, vite
-pnpm-workspace.yaml          ← configuración de pnpm (scripts de instalación permitidos/ignorados)
-vite.config.js               ← Vite sirve public/ tal cual en desarrollo (root: public)
-.github/workflows/pages.yml  ← despliegue a GitHub Pages en push a main
-.gitlab-ci.yml               ← despliegue a GitLab Pages en la rama por defecto
-landing.zip                  ← copia de la plantilla original; no se usa (ignorado por git). La carpeta local landing/ está vacía y tampoco se usa
 ```
 
 ## Comandos
@@ -37,64 +37,54 @@ landing.zip                  ← copia de la plantilla original; no se usa (igno
 Requisitos: Node.js ≥ 22.12 y pnpm 11.17.0 (fijado en `packageManager` de `package.json`).
 
 ```bash
-# Instalar dependencias (también compila el CSS). Obligatorio antes de abrir el sitio.
 pnpm install
+pnpm dev          # servidor de desarrollo con recarga: http://localhost:3000/
+pnpm build        # genera el sitio estático en out/ (sin basePath)
 
-# Desarrollo: Tailwind en modo watch + servidor Vite con recarga automática (abre el navegador)
-# Ejecuta en paralelo todos los scripts dev:* (hoy dev:css y dev:server)
-pnpm dev
-pnpm start        # solo el servidor Vite en http://localhost:5173 (usa otro puerto si está ocupado), sin watch ni abrir el navegador
-pnpm build        # compila y minifica src/css/app.css → public/assets/css/app.css
+# Build como en los pipelines (el sitio vive en /presentacion/). En PowerShell:
+#   $env:BASE_PATH='/presentacion'; pnpm build
+# En Git Bash, MSYS_NO_PATHCONV=1 rompe el lanzador de pnpm: haz este build desde PowerShell.
 
-# Alternativas (requieren haber ejecutado pnpm install o pnpm build antes)
-cd public && python -m http.server 8000      # http://localhost:8000
-# (o con Laragon: http://localhost/presentacion/public/)
-
-# Vista previa de la versión impresa de la página (Chrome headless)
-"C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf=cv.pdf public/index.html
+# Ver el resultado (build sin basePath):
+python -m http.server 8000 --directory out      # http://localhost:8000
 ```
 
-No hay tests ni linter. Verifica los cambios abriendo la página en escritorio, en móvil (< 768px), en modo oscuro y en vista de impresión.
+No hay tests ni linter. Verifica los cambios con `pnpm build` y revisando la página en escritorio, en móvil (< 768px), en modo oscuro y en vista de impresión.
 
 ## Convenciones
 
-- **Idioma**: todo el contenido visible está en español de Chile. Usa tildes y ñ reales (UTF-8), no entidades HTML.
-- **Dependencias solo con pnpm**: toda dependencia (del navegador o de desarrollo) se agrega con `pnpm add --save-exact <paquete>@<versión>` (o `-D` si es de desarrollo), con versión exacta y no recién publicada (al menos ~2 semanas). Nunca descargues archivos de librerías a mano, no enlaces CDNs y no uses npm ni yarn. Si una dependencia trae scripts de instalación, decide en `pnpm-workspace.yaml` (`allowBuilds`) si se permiten; `@parcel/watcher` está ignorado porque usa binarios precompilados.
-- **Tailwind CSS 4**: los estilos se escriben como clases de utilidad en `index.html`. Lo que se repite o Tailwind no resuelve va en `src/css/app.css` (capa `components`: `.btn`, `.card`, `.tag`, `.timeline`, `.nav-link`, loader, modal…). Tailwind escanea solo `public/**/*.{html,js}` (`@source`); si generas clases desde JS, escríbelas completas para que las detecte. Nunca edites `public/assets/css/app.css`: se regenera.
-- **HTML**: semántico (`section`, `article`, `ol.timeline`, `dl.facts`). Cada sección tiene un `id` que coincide con un `.nav-link` del menú `#menu`; `script.js` marca la sección visible con `aria-current` (IntersectionObserver). Si agregas o quitas una sección, actualiza el menú.
-- **Colores y modo oscuro**: variables CSS en `:root` de `src/css/app.css` (`--bg`, `--fg`, `--muted`, `--line`, `--card`, `--brand`, `--brand-soft`, `--on-brand`…), redefinidas en `@media (prefers-color-scheme: dark)` y expuestas a Tailwind con `@theme inline` como `bg-bg`, `bg-bg-alt`, `text-fg`, `text-muted`, `border-line`, `bg-card`, `bg-brand`, `text-brand`, `bg-brand-soft`, `text-on-brand`, `shadow-soft`. Usa esas clases en lugar de colores fijos para que funcionen ambos temas. Breakpoints: los de Tailwind (`md` 768px para el menú, `lg` 1024px para el hero).
-- **Loader**: `#page-loader` (monograma "MH" con `.spinner`) cubre la página hasta el evento `load`. Lo oculta y elimina el script del `<head>` (no `script.js`, para que no quede pegado si este falla), con un máximo de 8 s. Sin JavaScript (`html` sin `.js`) no se muestra.
-- **Ver CV**: el botón (`.js-cv-modal`) abre `public/assets/docs/Curriculum_Vitae_Manuel_Henriquez.pdf` (copia del PDF de `docs/`) en el `<dialog id="cv-modal">` (pantalla completa en móvil), con botones para descargar o abrir en pestaña. El iframe usa `#toolbar=0&navpanes=0&view=FitH` para ocultar la barra del visor (incluidas las herramientas de anotación de Edge). `#cv` en la URL abre el modal al cargar. Si el navegador no tiene `<dialog>` o visor de PDF integrado (`navigator.pdfViewerEnabled === false`, p. ej. Chrome en Android), el enlace descarga el archivo. Para actualizar el CV, reemplaza el PDF manteniendo el nombre.
-- **Volver arriba**: botón flotante `.back-to-top` (esquina inferior derecha). `script.js` le agrega `.show` al bajar más de 400px; el script del `<head>` pone la clase `js` en `<html>`, y sin ella el botón queda siempre visible.
-- **Menú móvil**: `script.js` alterna `.is-open` en `#menu` y `aria-expanded` en `.nav-toggle`. Sin JavaScript el menú queda siempre visible.
-- **Impresión**: el bloque `@media print` al final de `src/css/app.css` da formato de CV cuando se imprime la página (Ctrl+P). Lo que no se imprime lleva `print:hidden` (navegación, botones, estadísticas, "Áreas de experiencia", contacto, footer); la línea de contacto impresa usa `hidden print:block`. Si agregas una sección, decide si debe imprimirse.
-- **JS**: `assets/js/script.js` en ES5 dentro de una IIFE, sin librerías. Debe degradar bien si JavaScript falla: el contenido se ve igual y "Ver CV" descarga el PDF.
-- **Accesibilidad**: mantén `aria-label`/`aria-controls`/`aria-expanded` del `.nav-toggle`, el enlace "Saltar al contenido" (`sr-only focus:not-sr-only`), `aria-hidden` en emojis e íconos decorativos y contraste suficiente en ambos temas.
+- **Idiomas**: la página por defecto (`/`) está en español de Chile, con tildes y ñ reales (UTF-8); `/en/` es la traducción al inglés. El botón de idioma del menú (`LangSwitch`, «EN» / «ES») enlaza a la otra versión y conserva la sección (`#id`, iguales en ambos idiomas); sin JavaScript funciona como enlace normal. Cada versión tiene su `lang`, canonical, `hreflang` y JSON-LD. Los nombres de instituciones no se traducen. El PDF del CV solo existe en español y la versión en inglés lo avisa.
+- **Dependencias solo con pnpm**: toda dependencia se agrega con `pnpm add --save-exact <paquete>@<versión>` (o `-D` si es de desarrollo), con versión exacta y no recién publicada (al menos ~2 semanas). Nunca descargues archivos de librerías a mano, no enlaces CDNs y no uses npm ni yarn. Las fuentes (Inter, Space Grotesk, JetBrains Mono) vienen de paquetes `@fontsource-variable/*`, no de Google Fonts. Los scripts de instalación se deciden en `pnpm-workspace.yaml` (`allowBuilds`).
+- **Contenido en datos**: los textos del CV y de la interfaz viven en `app/data/cv.js` (español) y `app/data/cv.en.js` (inglés); los componentes no tienen texto fijo, lo reciben de `content[locale]` (los de cliente, por props desde `CvPage`). Para cambiar un cargo, curso, enlace o etiqueta edita esos archivos, no el JSX, y cambia siempre los dos idiomas.
+- **Server y client components**: las páginas, los layouts, `SiteShell` y `CvPage` son server components (se renderizan al compilar). Lo que necesita estado o eventos del navegador va en `app/components/` con `'use client'`. El año del footer se calcula al compilar.
+- **Tailwind CSS 4**: clases de utilidad en el JSX. Lo que se repite o Tailwind no resuelve va en `app/globals.css` (capa `components`: `.btn` (`-primary`, `-outline`, `-ink`, `-light`, `-sm`), `.nav-link`, `.tag`, `.label`, `.eyebrow`, `.card`, `.container-page`, loader, `.back-to-top`, `.cv-modal`). Tailwind detecta las clases solo; si las generas desde JS, escríbelas completas.
+- **Colores y modo oscuro**: variables CSS en `:root` de `globals.css`, cada una como `light-dark(claro, oscuro)`, expuestas con `@theme inline`. El tema lo decide `color-scheme`: por defecto sigue al sistema; `ThemeToggle` pone `data-theme="light"|"dark"` en `<html>` y lo guarda en `localStorage` (`theme`), y el script del `<head>` lo aplica antes de pintar. Para cambiar un color edita los dos valores del `light-dark()` (`bg-bg`, `bg-surface`, `text-fg`, `text-fg-2`, `text-muted`, `text-subtle`, `border-line`, `bg-chip`, `text-brand`, `bg-brand-soft`, `text-on-brand-soft`, `bg-panel`, `bg-ink`, `text-ink-*`). Usa esas clases, no colores fijos. Breakpoint del menú: `md` (768px).
+- **HTML**: semántico (`section`, `article`, `ol`, `dl`). Cada sección del menú tiene un `id` que coincide con una entrada de `nav` en `cv.js` (la última, contacto, se dibuja como botón «Contactar»); `SiteHeader` marca con `aria-current` la última sección cuyo inicio pasó el 45% de la pantalla; al llegar al final de la página marca la última (por eso funciona aunque "Contacto" sea corta).
+- **Rutas a archivos de `public/`**: con basePath, Next no prefija los `<a href>` a archivos estáticos. Usa `process.env.SITE_BASE_PATH` (lo define `next.config.mjs`), como hace `pdfUrl` en `CvModal.jsx`.
+- **Loader**: `#page-loader` cubre la página hasta el evento `load` (máximo 8 s). Lo oculta el script inline del `<head>` en `SiteShell.jsx`, que además pone la clase `js` en `<html>` (por eso `suppressHydrationWarning`). El script solo cambia clases, no elimina nodos, para no romper la hidratación. Sin JavaScript no se muestra.
+- **Ver CV**: `CvLink` abre el PDF en el `<dialog>` de `CvProvider` (pantalla completa en móvil) con botones para descargar o abrir en pestaña; el iframe usa `#toolbar=0&navpanes=0&view=FitH`. `#cv` en la URL abre el modal al cargar. Sin `<dialog>`, sin visor de PDF (`navigator.pdfViewerEnabled === false`) o sin JavaScript, el enlace descarga el archivo. Para actualizar el CV, reemplaza el PDF manteniendo el nombre.
+- **Impresión**: el bloque `@media print` al final de `globals.css` da formato de CV. Lo que no se imprime lleva `print:hidden` (menú, botones, ficha rápida, áreas, contacto); lo que solo se imprime usa `hidden print:block` (nombre, línea de contacto, perfil completo y todas las funciones de cada cargo, que en pantalla muestra solo `highlights` y el resto en un `<details>`).
+- **Degradación**: el HTML exportado trae todo el contenido; sin JavaScript se ve igual (con el tema del sistema y sin botón de tema), el menú queda visible y "Ver CV" descarga el PDF.
+- **Seguridad**: `SiteShell.jsx` pone una CSP en `<meta>` (solo en producción) que permite únicamente recursos del propio sitio; si agregas algo externo (fuente, imagen, iframe, script), ajústala o se bloqueará. El JSON-LD se inserta con `<` escapado. Las acciones de GitHub y la imagen de GitLab están fijadas por SHA/digest: para actualizarlas cambia el hash y el comentario con la versión.
+- **Accesibilidad**: mantén `aria-controls`/`aria-expanded`/`aria-label` del botón del menú, el enlace "Saltar al contenido", `aria-hidden` en íconos decorativos, objetivos táctiles ≥ 44px y contraste suficiente en ambos temas.
 
 ## Contenido del CV
 
-La fuente de verdad del contenido es `docs/Curriculum_Vitae_Manuel_Henriquez_v2.docx`. Si el CV cambia, refleja el cambio en `index.html` (incluido el JSON-LD `Person` del `<head>`) y revisa las cifras de las estadísticas del perfil (años de experiencia: desde feb 2020; sector salud: sep 2021 – oct 2026, Hospital de Carabineros). La página es más reciente que el `.docx`: incluye el cargo actual (Analista Informático, Dirección de Bienestar de Carabineros de Chile, desde el 13 de octubre de 2026) y el término del cargo en el hospital (9 de octubre de 2026).
+La fuente de verdad del contenido es `docs/Curriculum_Vitae_Manuel_Henriquez_v2.docx`. Si el CV cambia, refleja el cambio en `app/data/cv.js` (incluido `personJsonLd`) y su traducción en `app/data/cv.en.js`, y revisa `highlights` de cada cargo, `valueProps`, `person.pitch`/`role`/`workplace`/`focus` y las cifras de `stats` (años de experiencia: desde feb 2020; sector salud: sep 2021 – oct 2026, Hospital de Carabineros). La página es más reciente que el `.docx`: incluye el cargo actual (Analista Informático, Dirección de Bienestar de Carabineros de Chile, desde el 13 de octubre de 2026) el término del cargo en el hospital (9 de octubre de 2026) y el cargo de Técnico de Soporte en Electrónica (Vector Servicios y Asesorías SpA, feb – may 2016, part-time). El PDF de `public/assets/docs/` también está al día (sin teléfono e incluye ese cargo): si cambia un cargo, actualiza también el PDF.
 
-No inventes proyectos, enlaces, cifras, logros ni tecnologías que no estén en el CV. Si falta un dato (por ejemplo URL de LinkedIn/GitHub), déjalo como comentario HTML en lugar de poner un placeholder visible.
+No inventes proyectos, enlaces, cifras, logros ni tecnologías que no estén en el CV. Si falta un dato, déjalo como comentario en lugar de poner un placeholder visible.
 
 ## Privacidad
 
-- El CV en `docs/` contiene **nombres, teléfonos y correos de terceros** (referencias laborales). Nunca los copies a `public/` ni a ningún archivo publicado. En el sitio solo se indica "Referencias laborales disponibles a solicitud".
+- El CV en `docs/` contiene **nombres, teléfonos y correos de terceros** (referencias laborales). Nunca los copies a `public/`, a `app/` ni a ningún archivo publicado. En el sitio solo se indica "Referencias laborales disponibles a solicitud".
 - No copies ningún `.docx` a `public/`. Solo se publica el PDF (`public/assets/docs/`), y antes de reemplazarlo revisa que no incluya datos de referencias.
 - El correo del propio Manuel sí se publica, por decisión explícita. Su teléfono **no** se publica (ni en la página, ni en la versión impresa, ni en el JSON-LD).
 
 ## Despliegue
 
-URL pública (GitHub Pages): https://mhenriquezperalta.github.io/presentacion/ — está en `og:url`, `canonical` y en `url` del JSON-LD; si cambia el dominio, actualiza los tres.
+URL pública (GitHub Pages): https://mhenriquezperalta.github.io/presentacion/ — está en `site.url` de `cv.js` (canonical, og:url y JSON-LD). Espejo en GitLab Pages: https://mhenriquezperalta.gitlab.io/presentacion/. El remoto `origin` tiene dos URLs de push (GitHub y GitLab).
 
-Espejo en GitLab Pages: https://mhenriquezperalta.gitlab.io/presentacion/ (no es la canónica). El remoto `origin` tiene dos URLs de push (GitHub y GitLab), así que `git push` publica en ambos.
+Los pipelines (`.github/workflows/pages.yml`, `.gitlab-ci.yml`) ejecutan `pnpm install --frozen-lockfile` y `pnpm build` con `BASE_PATH=/presentacion`, y publican `out/` (GitLab lo renombra a `public/`). Solo se ejecutan en `main` (la rama por defecto); `develop` y las ramas de prueba no se publican. Si cambias dependencias, sube también `pnpm-lock.yaml`.
 
-Ambos pipelines ejecutan `pnpm install --frozen-lockfile` y `pnpm build` (que genera `public/assets/css/app.css`) y luego publican `public/`. Si cambias dependencias, sube también `pnpm-lock.yaml` o el pipeline fallará. Un `git push` a `main` despliega en GitHub; en GitLab despliega la rama por defecto. El trabajo nuevo se hace en la rama `develop` y pasa a `main` cuando está listo para publicarse. No hay variables de entorno ni secretos.
+Flujo: se trabaja en `develop` y se fusiona a `main` para publicar; el push a `main` se hace solo cuando Manuel lo pide.
 
-Para publicar (confírmalo antes: el push publica en GitHub y GitLab a la vez):
-
-```bash
-git checkout main
-git merge develop
-git push
-```

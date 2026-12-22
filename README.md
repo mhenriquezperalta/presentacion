@@ -18,60 +18,47 @@ Sitio de una sola página con la presentación profesional y el currículum de M
 
 ## Tecnologías
 
+> El sitio publicado es la propuesta «Ficha de candidato», orientada a reclutadores, construida con Next.js. Las propuestas descartadas siguen en `dev_nextjs` («Editorial técnico», Next) y `dev_nuxtjs` (Nuxt).
+
 | | Versión | Uso |
 |---|---|---|
-| [Tailwind CSS](https://tailwindcss.com/) | 4.3.3 | Estilos del sitio, compilados con su CLI a un CSS estático |
-| [Vite](https://vite.dev/) | 8.3.5 | Servidor de desarrollo con recarga automática (no participa en el despliegue) |
+| [Next.js](https://nextjs.org/) | 16.5.0 | App Router, exportado como sitio estático (`out/`) |
+| [React](https://react.dev/) | 19.2.9 | Componentes de la página |
+| [Tailwind CSS](https://tailwindcss.com/) | 4.3.3 | Estilos, vía `@tailwindcss/postcss` |
+| [Fontsource](https://fontsource.org/) | 5.3.0 | Inter, Space Grotesk y JetBrains Mono, sin CDN |
 | [pnpm](https://pnpm.io/) | 11.17.0 | Gestor de dependencias |
-| Node.js | ≥ 22.12 | Requerido por pnpm y Vite |
-
-El único paso de build es compilar el CSS de Tailwind (`src/css/app.css` → `public/assets/css/app.css`). El resto es HTML y JavaScript que se publican tal cual desde `public/`.
-
-La versión anterior, hecha con Bootstrap 5.3.8, está respaldada en `tmp/version-bootstrap/` (solo local) y en el historial de git (commit `ebb38f5`).
+| Node.js | ≥ 22.12 | Requerido por pnpm y Next |
 
 ## Desarrollo local
 
 ```bash
-pnpm install   # instala dependencias y compila el CSS
-pnpm dev       # Tailwind en modo watch + servidor en http://localhost:5173 (abre el navegador)
+pnpm install
+pnpm dev       # http://localhost:3000/ con recarga automática
+pnpm build     # genera el sitio estático en out/
+python -m http.server 8000 --directory out   # ver el resultado en http://localhost:8000
 ```
 
-| Comando | Qué hace |
-|---|---|
-| `pnpm install` | Instala dependencias y, al terminar, compila el CSS (`pnpm build`) |
-| `pnpm dev` | Tailwind en modo watch + servidor con recarga automática; abre el navegador |
-| `pnpm start` | Solo el servidor de desarrollo, sin modo watch ni abrir el navegador |
-| `pnpm build` | Compila y minifica `src/css/app.css` → `public/assets/css/app.css` |
-
-`pnpm install` es obligatorio después de clonar el repositorio: sin él la página se ve sin estilos. Una vez ejecutado, también se puede abrir con Laragon (http://localhost/presentacion/public/) o con `cd public && python -m http.server 8000`.
+Los pipelines compilan con `BASE_PATH=/presentacion`, porque el sitio vive en esa subcarpeta de GitHub Pages y GitLab Pages.
 
 ## Estructura
 
 ```
-src/css/app.css                ← estilos fuente (Tailwind): colores, componentes, loader, modal, impresión
-public/                        ← lo único que se publica
-  index.html                   ← todo el contenido del sitio, con clases de Tailwind
-  assets/
-    css/app.css                ← CSS generado por Tailwind (no se sube al repositorio)
-    js/script.js               ← menú móvil, sección activa, modal del CV, botón "Volver arriba"
-    img/                       ← imágenes
-    docs/Curriculum_Vitae_Manuel_Henriquez.pdf  ← CV que muestra el modal
-package.json, pnpm-lock.yaml   ← dependencias
-pnpm-workspace.yaml            ← configuración de pnpm
-vite.config.js                 ← configuración del servidor de desarrollo
-.github/workflows/pages.yml    ← despliegue en GitHub Pages
+app/(es)/, app/(en)/           ← rutas: / en español y /en/ en inglés
+app/data/cv.js, cv.en.js       ← todo el contenido del CV, en español y su traducción al inglés
+app/components/                ← la página (CvPage), el <html> (SiteShell), menú, botones de idioma y tema, "Volver arriba" y modal del CV
+app/globals.css                ← colores (claro y oscuro), componentes e impresión
+public/assets/docs/…pdf        ← CV que muestra el modal
+next.config.mjs                ← export estático y basePath
+.github/workflows/pages.yml    ← despliegue en GitHub Pages (publica out/)
 .gitlab-ci.yml                 ← despliegue en GitLab Pages
-AGENTS.md, CLAUDE.md           ← guía del proyecto para agentes de código (mismo contenido)
-docs/                          ← material fuente del CV (no se sube al repositorio)
-tmp/                           ← respaldos locales (no se suben al repositorio)
+AGENTS.md, CLAUDE.md           ← guía del proyecto para agentes de código
 ```
 
 ## Actualizar el contenido
 
-- **Textos del sitio:** edita `public/index.html`. Si cambia el cargo o la experiencia, actualiza también el bloque JSON-LD del `<head>` y las cifras de la sección "Perfil".
+- **Textos del sitio:** edita `app/data/cv.js` (incluye el JSON-LD, las cifras de la portada y los textos de botones y títulos) y la misma parte en `app/data/cv.en.js`, que es la versión en inglés (`/en/`).
 - **CV en PDF:** reemplaza `public/assets/docs/Curriculum_Vitae_Manuel_Henriquez.pdf` manteniendo el nombre. Antes de publicarlo, revisa que no incluya datos de contacto de terceros (referencias).
-- **Redes:** los enlaces a LinkedIn, GitHub y GitLab están en la lista `.socials` de la sección Contacto y en `sameAs` del JSON-LD.
-- **Estilos:** clases de Tailwind en `public/index.html`; los colores (tema claro y oscuro) y componentes repetidos están en `src/css/app.css`. Con `pnpm dev` el CSS se recompila solo al guardar.
+- **Estilos:** clases de Tailwind en los `.jsx`; colores y componentes repetidos en `app/globals.css`.
 
 ## Dependencias
 
@@ -82,7 +69,7 @@ pnpm add --save-exact paquete@versión      # dependencia del sitio
 pnpm add -D --save-exact paquete@versión   # dependencia de desarrollo
 ```
 
-No se descargan librerías a mano ni se usan CDN. Para actualizar Tailwind: `pnpm add -D --save-exact tailwindcss@X.Y.Z @tailwindcss/cli@X.Y.Z`. El CSS compilado no se sube al repositorio: lo genera `pnpm build`, tanto en local como en los pipelines.
+No se descargan librerías a mano ni se usan CDN. Para actualizar Tailwind: `pnpm add -D --save-exact tailwindcss@X.Y.Z @tailwindcss/postcss@X.Y.Z`. El sitio generado (`out/`) no se sube al repositorio: lo genera `pnpm build`, tanto en local como en los pipelines.
 
 ## Ramas y publicación
 
@@ -97,7 +84,7 @@ git merge develop
 git push
 ```
 
-Ambos pipelines ejecutan `pnpm install --frozen-lockfile` y `pnpm build`, y publican `public/`. Si cambias dependencias, sube también `pnpm-lock.yaml`.
+Ambos pipelines ejecutan `pnpm install --frozen-lockfile` y `pnpm build`, y publican `out/`. Si cambias dependencias, sube también `pnpm-lock.yaml`.
 
 Configuración necesaria (ya aplicada en este proyecto):
 
