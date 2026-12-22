@@ -3,6 +3,7 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import '../globals.css';
 import { content } from '../data/content';
+import HeadScript from './HeadScript';
 
 // <html> de cada idioma. Hay dos layouts raíz, app/(es)/layout.jsx (/) y app/(en)/layout.jsx
 // (/en/), para que cada página tenga su propio lang; ambos usan este componente.
@@ -66,7 +67,7 @@ export default function SiteShell({ locale, children }) {
       <head>
         {process.env.NODE_ENV === 'production' && <meta httpEquiv="Content-Security-Policy" content={csp} />}
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        <script dangerouslySetInnerHTML={{ __html: headScript }} />
+        <HeadScript code={headScript} />
       </head>
       <body className="font-sans text-base">
         <div id="page-loader" className="page-loader print:hidden" role="status" suppressHydrationWarning>
