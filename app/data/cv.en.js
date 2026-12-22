@@ -125,6 +125,25 @@ export const experience = [
       'Maintenance and continuous improvement of existing systems.',
     ],
   },
+  {
+    ...es.experience[3],
+    when: 'Feb 2016 – May 2016',
+    role: 'Electronics Support Technician',
+    note: 'Service provided at Ripley stores',
+    highlights: [
+      'Technical inspection and assessment of home appliances and electronic equipment.',
+      'Verification of the physical condition of the equipment, identifying faults, dents, damage and defects.',
+      'Functional testing to check that the different features of the equipment work correctly.',
+      'Preparation of brief technical reports recording the general condition, observations and detected faults.',
+    ],
+    tasks: [
+      'Technical review of home appliances and electronic equipment sold in retail.',
+      'Visual inspection to identify physical damage, dents and wear.',
+      'Testing of the different functions of the products.',
+      'Identification and recording of technical faults and anomalies.',
+      'Preparation of technical reports on the condition and state of the equipment.',
+    ],
+  },
 ];
 
 const areaText = [

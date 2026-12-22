@@ -140,6 +140,26 @@ export const experience = [
       'Mantenimiento y mejora continua de sistemas existentes.',
     ],
   },
+  {
+    when: 'Feb 2016 – May 2016',
+    schedule: 'Part-time',
+    role: 'Técnico de Soporte en Electrónica',
+    org: 'Vector Servicios y Asesorías SpA',
+    note: 'Servicio prestado en tiendas Ripley',
+    highlights: [
+      'Inspección y evaluación técnica de electrodomésticos y equipos electrónicos.',
+      'Verificación del estado físico de los equipos, identificando fallas, golpes, daños y desperfectos.',
+      'Ejecución de pruebas funcionales para comprobar el correcto funcionamiento de las distintas características de los equipos.',
+      'Elaboración de informes técnicos breves, registrando el estado general, observaciones y fallas detectadas.',
+    ],
+    tasks: [
+      'Revisión técnica de electrodomésticos y equipos electrónicos comercializados en retail.',
+      'Inspección visual para identificar daños físicos, golpes y deterioros.',
+      'Pruebas de funcionamiento de las distintas funciones de los productos.',
+      'Identificación y registro de fallas y anomalías técnicas.',
+      'Elaboración de informes técnicos sobre las condiciones y el estado de los equipos.',
+    ],
+  },
 ];
 
 // icon: trazos SVG (viewBox 0 0 24 24, stroke) dibujados para el sitio.

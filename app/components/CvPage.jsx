@@ -138,9 +138,10 @@ export default function CvPage({ locale }) {
               <li key={job.when} className={`card flex flex-wrap gap-x-10 gap-y-4 px-8 py-7 print:p-3 ${job.current ? 'border-brand-line' : ''}`}>
                 <div className="flex flex-[1_1_260px] flex-col items-start gap-2">
                   {job.current && <span className="rounded-full bg-ok-soft px-2.5 py-1 text-[13px] font-semibold text-ok">{ui.career.current}</span>}
-                  <p className="font-mono text-[13px] text-subtle">{job.when}{job.duration ? ` · ${job.duration}` : ''}</p>
+                  <p className="font-mono text-[13px] text-subtle">{[job.when, job.duration, job.schedule].filter(Boolean).join(' · ')}</p>
                   <h3 className="text-2xl font-bold print:text-base">{job.role}</h3>
                   <p className="text-[15px] text-muted">{job.org}</p>
+                  {job.note && <p className="text-sm text-subtle">{job.note}</p>}
                 </div>
                 <div className="min-w-0 flex-[2_1_480px]">
                   {/* En pantalla, lo destacado y el resto plegado; al imprimir, todas las funciones. */}
