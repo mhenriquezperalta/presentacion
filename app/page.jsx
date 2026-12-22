@@ -25,7 +25,6 @@ function Icon({ d, size = 18 }) {
 const ICON_DOWNLOAD = 'M12 4v11M7 10l5 5 5-5M5 20h14';
 const ICON_ARROW = 'M5 12h14M13 6l6 6-6 6';
 const ICON_MAIL = 'M3 6h18v12H3zM3 7l9 6 9-6';
-const ICON_PHONE = 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2';
 
 export default function Home() {
   const year = new Date().getFullYear();
@@ -57,7 +56,7 @@ export default function Home() {
                 <Icon d={ICON_DOWNLOAD} /> Ver CV (PDF)
               </CvLink>
             </div>
-            <p className="hidden font-semibold print:block">{person.email} · {person.phone} · {person.linkedinLabel}</p>
+            <p className="hidden font-semibold print:block">{person.email} · {person.linkedinLabel}</p>
             <div className="hidden flex-col gap-1.5 print:flex">
               {profile.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
             </div>
@@ -92,9 +91,6 @@ export default function Home() {
             <div className="flex flex-col gap-1 border-t border-ink-rule pt-4 text-[15px]">
               <a href={`mailto:${person.email}`} className="flex min-h-11 items-center gap-2.5 text-ink-accent no-underline [overflow-wrap:anywhere] hover:text-white">
                 <Icon d={ICON_MAIL} /> {person.email}
-              </a>
-              <a href={`tel:${person.phone.replace(/\s/g, '')}`} className="flex min-h-11 items-center gap-2.5 text-ink-accent no-underline hover:text-white">
-                <Icon d={ICON_PHONE} /> {person.phone}
               </a>
             </div>
           </aside>
@@ -235,7 +231,6 @@ export default function Home() {
           </div>
           <ul className="flex flex-wrap gap-x-8 gap-y-1 border-t border-ink-rule pt-6">
             <li><a className="inline-flex min-h-11 items-center text-ink-accent hover:text-white" href={`mailto:${person.email}`}>{person.email}</a></li>
-            <li><a className="inline-flex min-h-11 items-center text-ink-accent hover:text-white" href={`tel:${person.phone.replace(/\s/g, '')}`}>{person.phone}</a></li>
             {socials.map((s) => (
               <li key={s.label}>
                 <a className="inline-flex min-h-11 items-center text-ink-accent hover:text-white" href={s.href} rel="noopener me" target="_blank">{s.label}</a>

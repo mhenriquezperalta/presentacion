@@ -74,7 +74,7 @@ No inventes proyectos, enlaces, cifras, logros ni tecnologías que no estén en 
 
 - El CV en `docs/` contiene **nombres, teléfonos y correos de terceros** (referencias laborales). Nunca los copies a `public/`, a `app/` ni a ningún archivo publicado. En el sitio solo se indica "Referencias laborales disponibles a solicitud".
 - No copies ningún `.docx` a `public/`. Solo se publica el PDF (`public/assets/docs/`), y antes de reemplazarlo revisa que no incluya datos de referencias.
-- El correo y teléfono del propio Manuel sí se publican, por decisión explícita.
+- El correo del propio Manuel sí se publica, por decisión explícita. Su teléfono **no** se publica (ni en la página, ni en la versión impresa, ni en el JSON-LD).
 
 ## Despliegue
 
