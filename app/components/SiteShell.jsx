@@ -1,23 +1,31 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
-import './globals.css';
-import { person, site } from './data/cv';
+import '../globals.css';
+import { content } from '../data/content';
 
-export const metadata = {
-  metadataBase: new URL(site.url),
-  title: site.title,
-  description: site.description,
-  authors: [{ name: person.name }],
-  alternates: { canonical: site.url },
-  openGraph: {
+// <html> de cada idioma. Hay dos layouts raíz, app/(es)/layout.jsx (/) y app/(en)/layout.jsx
+// (/en/), para que cada página tenga su propio lang; ambos usan este componente.
+
+export function metadataFor(locale) {
+  const { person, site, ui } = content[locale];
+  const es = content.es.site.url;
+  const en = content.en.site.url;
+  return {
+    metadataBase: new URL(content.es.site.url),
     title: site.title,
-    description: site.ogDescription,
-    type: 'profile',
-    locale: 'es_CL',
-    url: site.url,
-  },
-};
+    description: site.description,
+    authors: [{ name: person.name }],
+    alternates: { canonical: site.url, languages: { es, en, 'x-default': es } },
+    openGraph: {
+      title: site.title,
+      description: site.ogDescription,
+      type: 'profile',
+      locale: ui.ogLocale,
+      url: site.url,
+    },
+  };
+}
 
 export const viewport = {
   themeColor: [
@@ -35,9 +43,10 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.the
 var hide=function(){var l=document.getElementById('page-loader');if(l)l.classList.add('is-hidden');};
 window.addEventListener('load',hide);setTimeout(hide,8000);})();`;
 
-export default function RootLayout({ children }) {
+export default function SiteShell({ locale, children }) {
+  const { ui } = content[locale];
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang={ui.lang} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
@@ -46,7 +55,7 @@ export default function RootLayout({ children }) {
           <div className="relative grid place-items-center">
             <span className="brand-mark" aria-hidden="true">MH</span>
             <span className="spinner" aria-hidden="true" />
-            <span className="sr-only">Cargando…</span>
+            <span className="sr-only">{ui.loading}</span>
           </div>
         </div>
         {children}

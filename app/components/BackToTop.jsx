@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 // Botón flotante "Volver arriba": aparece después de bajar 400px.
-export default function BackToTop() {
+export default function BackToTop({ label }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -14,7 +14,7 @@ export default function BackToTop() {
   }, []);
 
   return (
-    <a href="#inicio" className={`back-to-top print:hidden${show ? ' show' : ''}`} aria-label="Volver arriba" title="Volver arriba">
+    <a href="#inicio" className={`back-to-top print:hidden${show ? ' show' : ''}`} aria-label={label} title={label}>
       <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 19V5M5 12l7-7 7 7" />
       </svg>

@@ -11,7 +11,7 @@ const CvContext = createContext({ enabled: false, open: () => {} });
 // "Ver CV": muestra el PDF en un <dialog>. Sin <dialog>, sin visor de PDF integrado
 // (navigator.pdfViewerEnabled === false, p. ej. Chrome en Android) o sin JavaScript,
 // los enlaces CvLink descargan el archivo. #cv en la URL abre el modal al cargar.
-export function CvProvider({ children }) {
+export function CvProvider({ labels, children }) {
   const dialogRef = useRef(null);
   const [enabled, setEnabled] = useState(false);
   const [src, setSrc] = useState(undefined);
@@ -40,13 +40,13 @@ export function CvProvider({ children }) {
         onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       >
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
-          <h2 id="cv-modal-title" className="me-auto text-lg font-bold">Currículum Vitae</h2>
-          <a className="btn btn-primary btn-sm" href={pdfUrl} download>Descargar</a>
-          <a className="btn btn-outline btn-sm" href={pdfUrl} target="_blank" rel="noopener">Abrir en pestaña</a>
+          <h2 id="cv-modal-title" className="me-auto text-lg font-bold">{labels.title}</h2>
+          <a className="btn btn-primary btn-sm" href={pdfUrl} download>{labels.download}</a>
+          <a className="btn btn-outline btn-sm" href={pdfUrl} target="_blank" rel="noopener">{labels.openTab}</a>
           <button
             type="button"
             className="ms-1 grid size-10 place-items-center rounded-lg text-muted hover:bg-chip hover:text-fg"
-            aria-label="Cerrar"
+            aria-label={labels.close}
             autoFocus
             onClick={close}
           >
@@ -55,7 +55,7 @@ export function CvProvider({ children }) {
             </svg>
           </button>
         </div>
-        <iframe className="w-full flex-1 border-0 bg-[#525659]" title="Currículum Vitae de Manuel Henríquez (PDF)" src={src} />
+        <iframe className="w-full flex-1 border-0 bg-[#525659]" title={labels.frameTitle} src={src} />
       </dialog>
     </CvContext.Provider>
   );

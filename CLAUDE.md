@@ -6,7 +6,7 @@ Guía para Claude Code en este repositorio. Las secciones de proyecto son las mi
 
 ## Qué es
 
-Sitio de **presentación y currículum** de Manuel Alejandro Henríquez Peralta (Ingeniero en Informática). Una sola página en español. Todas las dependencias se gestionan con **pnpm**. Se publica en GitHub Pages y GitLab Pages.
+Sitio de **presentación y currículum** de Manuel Alejandro Henríquez Peralta (Ingeniero en Informática). Una sola página, en español (`/`) y en inglés (`/en/`). Todas las dependencias se gestionan con **pnpm**. Se publica en GitHub Pages y GitLab Pages.
 
 **Rama `dev_nextjs_ficha`**: prueba de la propuesta de interfaz «Ficha de candidato» (azul marino + azul, modo claro y oscuro automático), pensada para reclutadores: propuesta de valor y ficha rápida arriba, luego qué aporta, trayectoria, stack, formación y una llamada a contactar. Hecha con **Next.js 16** (App Router, React 19) y **Tailwind CSS 4**, exportada como sitio estático; parte de `dev_nextjs`. Las otras propuestas: «Editorial técnico» en `dev_nextjs` (Next) y `dev_nuxtjs` (Nuxt). El sitio publicado (HTML + Tailwind CLI) sigue en `develop` y `main`.
 
@@ -14,11 +14,14 @@ Sitio de **presentación y currículum** de Manuel Alejandro Henríquez Peralta 
 
 ```
 app/
-  layout.jsx                 ← <html>, metadatos (title, og, canonical), fuentes, script del <head> y loader
-  page.jsx                   ← la página completa (secciones, JSON-LD Person)
+  (es)/layout.jsx, (es)/page.jsx        ← versión en español (/)
+  (en)/layout.jsx, (en)/en/page.jsx     ← versión en inglés (/en/); dos layouts raíz para que cada una tenga su lang
   globals.css                ← Tailwind 4: colores claro/oscuro, componentes, loader, modal, impresión
-  data/cv.js                 ← TODO el contenido del CV (textos, cargos, cursos, enlaces, menú, JSON-LD)
-  components/                ← componentes de cliente: SiteHeader (menú + sección activa), ThemeToggle (botón de tema), BackToTop, CvModal (CvProvider + CvLink)
+  data/cv.js                 ← TODO el contenido del CV en español (textos, cargos, cursos, enlaces, menú, JSON-LD) y `ui` (textos de la interfaz)
+  data/cv.en.js              ← su traducción al inglés, con la misma forma
+  data/content.js            ← { es, en } y la ruta de cada versión (pageHref)
+  components/                ← SiteShell (<html>, metadatos, fuentes, script del <head>, loader) y CvPage (la página completa) son de servidor;
+                               de cliente: SiteHeader (menú + sección activa), LangSwitch (botón de idioma), ThemeToggle (botón de tema), BackToTop, CvModal (CvProvider + CvLink)
   icon.svg                   ← favicon "MH"
 public/                      ← archivos estáticos servidos tal cual en la raíz
   assets/docs/Curriculum_Vitae_Manuel_Henriquez.pdf ← CV que muestra "Ver CV (PDF)"
@@ -40,7 +43,7 @@ pnpm build        # genera el sitio estático en out/ (sin basePath)
 
 # Build como en los pipelines (el sitio vive en /presentacion/). En PowerShell:
 #   $env:BASE_PATH='/presentacion'; pnpm build
-# En Git Bash hay que evitar que convierta la ruta: MSYS_NO_PATHCONV=1 BASE_PATH=/presentacion pnpm build
+# En Git Bash, MSYS_NO_PATHCONV=1 rompe el lanzador de pnpm: haz este build desde PowerShell.
 
 # Ver el resultado (build sin basePath):
 python -m http.server 8000 --directory out      # http://localhost:8000
@@ -50,15 +53,15 @@ No hay tests ni linter. Verifica los cambios con `pnpm build` y revisando la pá
 
 ## Convenciones
 
-- **Idioma**: todo el contenido visible está en español de Chile, con tildes y ñ reales (UTF-8).
+- **Idiomas**: la página por defecto (`/`) está en español de Chile, con tildes y ñ reales (UTF-8); `/en/` es la traducción al inglés. El botón de idioma del menú (`LangSwitch`, «EN» / «ES») enlaza a la otra versión y conserva la sección (`#id`, iguales en ambos idiomas); sin JavaScript funciona como enlace normal. Cada versión tiene su `lang`, canonical, `hreflang` y JSON-LD. Los nombres de instituciones no se traducen. El PDF del CV solo existe en español y la versión en inglés lo avisa.
 - **Dependencias solo con pnpm**: toda dependencia se agrega con `pnpm add --save-exact <paquete>@<versión>` (o `-D` si es de desarrollo), con versión exacta y no recién publicada (al menos ~2 semanas). Nunca descargues archivos de librerías a mano, no enlaces CDNs y no uses npm ni yarn. Las fuentes (Inter, Space Grotesk, JetBrains Mono) vienen de paquetes `@fontsource-variable/*`, no de Google Fonts. Los scripts de instalación se deciden en `pnpm-workspace.yaml` (`allowBuilds`).
-- **Contenido en datos**: los textos del CV viven en `app/data/cv.js`; los componentes solo los recorren. Para cambiar un cargo, curso o enlace edita ese archivo, no el JSX.
-- **Server y client components**: `page.jsx` y `layout.jsx` son server components (se renderizan al compilar). Lo que necesita estado o eventos del navegador va en `app/components/` con `'use client'`. El año del footer se calcula al compilar.
+- **Contenido en datos**: los textos del CV y de la interfaz viven en `app/data/cv.js` (español) y `app/data/cv.en.js` (inglés); los componentes no tienen texto fijo, lo reciben de `content[locale]` (los de cliente, por props desde `CvPage`). Para cambiar un cargo, curso, enlace o etiqueta edita esos archivos, no el JSX, y cambia siempre los dos idiomas.
+- **Server y client components**: las páginas, los layouts, `SiteShell` y `CvPage` son server components (se renderizan al compilar). Lo que necesita estado o eventos del navegador va en `app/components/` con `'use client'`. El año del footer se calcula al compilar.
 - **Tailwind CSS 4**: clases de utilidad en el JSX. Lo que se repite o Tailwind no resuelve va en `app/globals.css` (capa `components`: `.btn` (`-primary`, `-outline`, `-ink`, `-light`, `-sm`), `.nav-link`, `.tag`, `.label`, `.eyebrow`, `.card`, `.container-page`, loader, `.back-to-top`, `.cv-modal`). Tailwind detecta las clases solo; si las generas desde JS, escríbelas completas.
 - **Colores y modo oscuro**: variables CSS en `:root` de `globals.css`, cada una como `light-dark(claro, oscuro)`, expuestas con `@theme inline`. El tema lo decide `color-scheme`: por defecto sigue al sistema; `ThemeToggle` pone `data-theme="light"|"dark"` en `<html>` y lo guarda en `localStorage` (`theme`), y el script del `<head>` lo aplica antes de pintar. Para cambiar un color edita los dos valores del `light-dark()` (`bg-bg`, `bg-surface`, `text-fg`, `text-fg-2`, `text-muted`, `text-subtle`, `border-line`, `bg-chip`, `text-brand`, `bg-brand-soft`, `text-on-brand-soft`, `bg-panel`, `bg-ink`, `text-ink-*`). Usa esas clases, no colores fijos. Breakpoint del menú: `md` (768px).
 - **HTML**: semántico (`section`, `article`, `ol`, `dl`). Cada sección del menú tiene un `id` que coincide con una entrada de `nav` en `cv.js` (la última, contacto, se dibuja como botón «Contactar»); `SiteHeader` marca con `aria-current` la última sección cuyo inicio pasó el 45% de la pantalla; al llegar al final de la página marca la última (por eso funciona aunque "Contacto" sea corta).
 - **Rutas a archivos de `public/`**: con basePath, Next no prefija los `<a href>` a archivos estáticos. Usa `process.env.SITE_BASE_PATH` (lo define `next.config.mjs`), como hace `pdfUrl` en `CvModal.jsx`.
-- **Loader**: `#page-loader` cubre la página hasta el evento `load` (máximo 8 s). Lo oculta el script inline del `<head>` en `layout.jsx`, que además pone la clase `js` en `<html>` (por eso `suppressHydrationWarning`). El script solo cambia clases, no elimina nodos, para no romper la hidratación. Sin JavaScript no se muestra.
+- **Loader**: `#page-loader` cubre la página hasta el evento `load` (máximo 8 s). Lo oculta el script inline del `<head>` en `SiteShell.jsx`, que además pone la clase `js` en `<html>` (por eso `suppressHydrationWarning`). El script solo cambia clases, no elimina nodos, para no romper la hidratación. Sin JavaScript no se muestra.
 - **Ver CV**: `CvLink` abre el PDF en el `<dialog>` de `CvProvider` (pantalla completa en móvil) con botones para descargar o abrir en pestaña; el iframe usa `#toolbar=0&navpanes=0&view=FitH`. `#cv` en la URL abre el modal al cargar. Sin `<dialog>`, sin visor de PDF (`navigator.pdfViewerEnabled === false`) o sin JavaScript, el enlace descarga el archivo. Para actualizar el CV, reemplaza el PDF manteniendo el nombre.
 - **Impresión**: el bloque `@media print` al final de `globals.css` da formato de CV. Lo que no se imprime lleva `print:hidden` (menú, botones, ficha rápida, áreas, contacto); lo que solo se imprime usa `hidden print:block` (nombre, línea de contacto, perfil completo y todas las funciones de cada cargo, que en pantalla muestra solo `highlights` y el resto en un `<details>`).
 - **Degradación**: el HTML exportado trae todo el contenido; sin JavaScript se ve igual (con el tema del sistema y sin botón de tema), el menú queda visible y "Ver CV" descarga el PDF.
@@ -66,7 +69,7 @@ No hay tests ni linter. Verifica los cambios con `pnpm build` y revisando la pá
 
 ## Contenido del CV
 
-La fuente de verdad del contenido es `docs/Curriculum_Vitae_Manuel_Henriquez_v2.docx`. Si el CV cambia, refleja el cambio en `app/data/cv.js` (incluido `personJsonLd`) y revisa `highlights` de cada cargo, `valueProps`, `person.pitch`/`role`/`workplace`/`focus` y las cifras de `stats` (años de experiencia: desde feb 2020; sector salud: sep 2021 – oct 2026, Hospital de Carabineros). La página es más reciente que el `.docx`: incluye el cargo actual (Analista Informático, Dirección de Bienestar de Carabineros de Chile, desde el 13 de octubre de 2026) y el término del cargo en el hospital (9 de octubre de 2026).
+La fuente de verdad del contenido es `docs/Curriculum_Vitae_Manuel_Henriquez_v2.docx`. Si el CV cambia, refleja el cambio en `app/data/cv.js` (incluido `personJsonLd`) y su traducción en `app/data/cv.en.js`, y revisa `highlights` de cada cargo, `valueProps`, `person.pitch`/`role`/`workplace`/`focus` y las cifras de `stats` (años de experiencia: desde feb 2020; sector salud: sep 2021 – oct 2026, Hospital de Carabineros). La página es más reciente que el `.docx`: incluye el cargo actual (Analista Informático, Dirección de Bienestar de Carabineros de Chile, desde el 13 de octubre de 2026) y el término del cargo en el hospital (9 de octubre de 2026).
 
 No inventes proyectos, enlaces, cifras, logros ni tecnologías que no estén en el CV. Si falta un dato, déjalo como comentario en lugar de poner un placeholder visible.
 

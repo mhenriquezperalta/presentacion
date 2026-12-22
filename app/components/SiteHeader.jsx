@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { nav, person } from '../data/cv';
+import LangSwitch from './LangSwitch';
 import ThemeToggle from './ThemeToggle';
 
 // Cabecera: menú móvil (aria-expanded) y sección visible marcada con aria-current.
 // Sin JavaScript el menú queda siempre visible (la regla .js #menu solo aplica con JS).
-export default function SiteHeader() {
+// Los textos llegan por props desde CvPage, en el idioma de la página.
+export default function SiteHeader({ nav, brand, labels, switchLang }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(null);
 
@@ -41,24 +42,25 @@ export default function SiteHeader() {
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [nav]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur print:hidden">
-      <nav className="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-4 py-3" aria-label="Secciones">
+      <nav className="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-4 py-3" aria-label={labels.navLabel}>
         <a href="#inicio" className="flex items-center gap-3 text-fg no-underline hover:text-fg">
           <span className="brand-mark" aria-hidden="true">MH</span>
-          <span className="font-display text-lg font-bold">{person.shortName}</span>
+          <span className="font-display text-lg font-bold">{brand}</span>
         </a>
-        {/* Tema + botón del menú: junto a la marca en móvil, al final de la barra en escritorio. */}
+        {/* Idioma + tema + botón del menú: junto a la marca en móvil, al final de la barra en escritorio. */}
         <div className="flex items-center gap-2 md:order-last">
-          <ThemeToggle />
+          <LangSwitch {...switchLang} />
+          <ThemeToggle labels={labels.theme} />
           <button
             type="button"
             className="grid size-11 place-items-center rounded-lg border border-line text-fg md:hidden"
             aria-controls="menu"
             aria-expanded={open}
-            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+            aria-label={open ? labels.closeMenu : labels.openMenu}
             onClick={() => setOpen((v) => !v)}
           >
             <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" viewBox="0 0 24 24" aria-hidden="true">

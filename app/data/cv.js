@@ -211,3 +211,60 @@ export const personJsonLd = {
   sameAs: socials.map((s) => s.href),
   knowsAbout: ['PHP', 'Laravel', 'CodeIgniter', 'JavaScript', 'C#', '.NET', 'APIs REST', 'SQL Server', 'PostgreSQL', 'MySQL', 'Docker'],
 };
+
+// Textos de la interfaz (botones, títulos de sección, etiquetas accesibles).
+// La versión en inglés está en cv.en.js con la misma forma.
+export const ui = {
+  lang: 'es',
+  ogLocale: 'es_CL',
+  skip: 'Saltar al contenido',
+  loading: 'Cargando…',
+  navLabel: 'Secciones',
+  openMenu: 'Abrir menú',
+  closeMenu: 'Cerrar menú',
+  theme: { toLight: 'Cambiar a tema claro', toDark: 'Cambiar a tema oscuro', light: 'Tema claro', dark: 'Tema oscuro' },
+  backToTop: 'Volver arriba',
+  // Botón de idioma: lleva a la otra versión (el texto va en el idioma de destino).
+  switchLang: { label: 'EN', hrefLang: 'en', aria: 'View this page in English', title: 'English' },
+  cv: {
+    title: 'Currículum Vitae',
+    download: 'Descargar',
+    openTab: 'Abrir en pestaña',
+    close: 'Cerrar',
+    frameTitle: 'Currículum Vitae de Manuel Henríquez (PDF)',
+  },
+  hero: {
+    cta: 'Conversemos sobre tu equipo',
+    viewCv: 'Ver CV (PDF)',
+    card: 'Ficha rápida',
+    experience: 'Experiencia',
+    health: 'Sector salud',
+    years: 'años',
+    today: 'Hoy',
+    focus: 'Especialidad',
+  },
+  value: { eyebrow: 'Qué aporto a tu equipo', title: 'Del requerimiento al sistema en producción, y su mantención después.' },
+  career: {
+    eyebrow: 'Trayectoria',
+    title: 'Experiencia profesional',
+    fullCv: 'Ver el detalle completo en el CV →',
+    current: 'Cargo actual',
+    moreTasks: 'Ver las {n} funciones del cargo',
+    areas: 'Áreas en las que he construido soluciones',
+  },
+  stack: { eyebrow: 'Stack', title: 'Tecnologías con las que trabajo', how: 'Cómo trabajo' },
+  education: {
+    eyebrow: 'Formación',
+    title: 'Formación académica',
+    courses: 'Especialización reciente',
+    references: 'Referencias laborales disponibles a solicitud.',
+  },
+  contact: {
+    eyebrow: 'Contacto',
+    title: '¿Necesitas a alguien que sostenga y haga crecer tus sistemas?',
+    text: 'Escríbeme y conversemos sobre el cargo, el equipo y los desafíos técnicos.',
+    email: 'Escribir un correo',
+    mailSubject: 'Contacto desde tu sitio',
+    viewCv: 'Ver CV (PDF)',
+  },
+};

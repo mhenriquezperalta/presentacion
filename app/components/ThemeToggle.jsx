@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 const SUN = 'M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0';
 const MOON = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5';
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ labels }) {
   const [theme, setTheme] = useState(null);
 
   useEffect(() => {
@@ -34,8 +34,8 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       className="hidden size-11 place-items-center rounded-lg border border-line text-fg hover:bg-chip [.js_&]:grid"
-      aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-      title={dark ? 'Tema claro' : 'Tema oscuro'}
+      aria-label={dark ? labels.toLight : labels.toDark}
+      title={dark ? labels.light : labels.dark}
     >
       {theme && (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -43,9 +43,9 @@ Los pipelines compilan con `BASE_PATH=/presentacion`, porque el sitio vive en es
 ## Estructura
 
 ```
-app/layout.jsx, app/page.jsx   ← estructura de la página, metadatos y secciones
-app/data/cv.js                 ← todo el contenido del CV
-app/components/                ← menú, botón de tema, "Volver arriba" y modal del CV (componentes de cliente)
+app/(es)/, app/(en)/           ← rutas: / en español y /en/ en inglés
+app/data/cv.js, cv.en.js       ← todo el contenido del CV, en español y su traducción al inglés
+app/components/                ← la página (CvPage), el <html> (SiteShell), menú, botones de idioma y tema, "Volver arriba" y modal del CV
 app/globals.css                ← colores (claro y oscuro), componentes e impresión
 public/assets/docs/…pdf        ← CV que muestra el modal
 next.config.mjs                ← export estático y basePath
@@ -56,7 +56,7 @@ AGENTS.md, CLAUDE.md           ← guía del proyecto para agentes de código
 
 ## Actualizar el contenido
 
-- **Textos del sitio:** edita `app/data/cv.js` (incluye el JSON-LD y las cifras de la portada).
+- **Textos del sitio:** edita `app/data/cv.js` (incluye el JSON-LD, las cifras de la portada y los textos de botones y títulos) y la misma parte en `app/data/cv.en.js`, que es la versión en inglés (`/en/`).
 - **CV en PDF:** reemplaza `public/assets/docs/Curriculum_Vitae_Manuel_Henriquez.pdf` manteniendo el nombre. Antes de publicarlo, revisa que no incluya datos de contacto de terceros (referencias).
 - **Estilos:** clases de Tailwind en los `.jsx`; colores y componentes repetidos en `app/globals.css`.
 
