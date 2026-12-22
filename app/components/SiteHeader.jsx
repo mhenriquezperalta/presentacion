@@ -10,20 +10,36 @@ export default function SiteHeader() {
   const [active, setActive] = useState(null);
 
   useEffect(() => {
-    if (!('IntersectionObserver' in window)) return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
+    // Activa la última sección cuyo inicio pasó el 45% de la pantalla. Al llegar al
+    // final de la página se marca la última, aunque sea corta y no alcance esa línea.
+    const sections = nav.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const doc = document.documentElement;
+      const atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
+      let current = null;
+      if (atBottom) {
+        current = sections[sections.length - 1]?.id ?? null;
+      } else {
+        const line = window.innerHeight * 0.45;
+        sections.forEach((s) => {
+          if (s.getBoundingClientRect().top <= line) current = s.id;
         });
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    nav.forEach(({ id }) => {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    });
-    return () => observer.disconnect();
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (
