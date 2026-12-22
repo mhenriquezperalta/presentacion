@@ -36,7 +36,8 @@ export default function CvPage({ locale }) {
 
   return (
     <CvProvider labels={ui.cv}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+      {/* \u003c en lugar de <: un texto con "</script>" no puede cerrar el bloque. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, '\\u003c') }} />
 
       <a href="#inicio" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-on-brand">
         {ui.skip}

@@ -43,11 +43,29 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.the
 var hide=function(){var l=document.getElementById('page-loader');if(l)l.classList.add('is-hidden');};
 window.addEventListener('load',hide);setTimeout(hide,8000);})();`;
 
+// GitHub/GitLab Pages no permiten enviar cabeceras: la CSP va en <meta>. Next incrusta scripts
+// inline al exportar, por eso 'unsafe-inline' en script-src. Por <meta> no se pueden aplicar
+// frame-ancestors ni X-Content-Type-Options. Solo en producción: `next dev` necesita eval y websockets.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "frame-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
 export default function SiteShell({ locale, children }) {
   const { ui } = content[locale];
   return (
     <html lang={ui.lang} suppressHydrationWarning>
       <head>
+        {process.env.NODE_ENV === 'production' && <meta httpEquiv="Content-Security-Policy" content={csp} />}
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
       <body className="font-sans text-base">
