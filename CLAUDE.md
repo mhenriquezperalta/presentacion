@@ -8,7 +8,7 @@ Guía para Claude Code en este repositorio. Las secciones de proyecto son las mi
 
 Sitio de **presentación y currículum** de Manuel Alejandro Henríquez Peralta (Ingeniero en Informática). Una sola página en español. Todas las dependencias se gestionan con **pnpm**. Se publica en GitHub Pages y GitLab Pages.
 
-**Rama `dev_nextjs`**: prueba de la propuesta de interfaz «Editorial técnico» (marfil + tinta + teal, modo claro y oscuro automático) hecha con **Next.js 16** (App Router, React 19) y **Tailwind CSS 4**, exportada como sitio estático. Hay una rama hermana, `dev_nuxtjs`, con la misma propuesta en Nuxt. El sitio publicado (HTML + Tailwind CLI) sigue en `develop` y `main`.
+**Rama `dev_nextjs_ficha`**: prueba de la propuesta de interfaz «Ficha de candidato» (azul marino + azul, modo claro y oscuro automático), pensada para reclutadores: propuesta de valor y ficha rápida arriba, luego qué aporta, trayectoria, stack, formación y una llamada a contactar. Hecha con **Next.js 16** (App Router, React 19) y **Tailwind CSS 4**, exportada como sitio estático; parte de `dev_nextjs`. Las otras propuestas: «Editorial técnico» en `dev_nextjs` (Next) y `dev_nuxtjs` (Nuxt). El sitio publicado (HTML + Tailwind CLI) sigue en `develop` y `main`.
 
 ## Estructura
 
@@ -54,19 +54,19 @@ No hay tests ni linter. Verifica los cambios con `pnpm build` y revisando la pá
 - **Dependencias solo con pnpm**: toda dependencia se agrega con `pnpm add --save-exact <paquete>@<versión>` (o `-D` si es de desarrollo), con versión exacta y no recién publicada (al menos ~2 semanas). Nunca descargues archivos de librerías a mano, no enlaces CDNs y no uses npm ni yarn. Las fuentes (Inter, Space Grotesk, JetBrains Mono) vienen de paquetes `@fontsource-variable/*`, no de Google Fonts. Los scripts de instalación se deciden en `pnpm-workspace.yaml` (`allowBuilds`).
 - **Contenido en datos**: los textos del CV viven en `app/data/cv.js`; los componentes solo los recorren. Para cambiar un cargo, curso o enlace edita ese archivo, no el JSX.
 - **Server y client components**: `page.jsx` y `layout.jsx` son server components (se renderizan al compilar). Lo que necesita estado o eventos del navegador va en `app/components/` con `'use client'`. El año del footer se calcula al compilar.
-- **Tailwind CSS 4**: clases de utilidad en el JSX. Lo que se repite o Tailwind no resuelve va en `app/globals.css` (capa `components`: `.btn`, `.nav-link`, `.tag`, `.label`, `.section-num`, `.container-page`, loader, `.back-to-top`, `.cv-modal`). Tailwind detecta las clases solo; si las generas desde JS, escríbelas completas.
+- **Tailwind CSS 4**: clases de utilidad en el JSX. Lo que se repite o Tailwind no resuelve va en `app/globals.css` (capa `components`: `.btn` (`-primary`, `-outline`, `-ink`, `-light`, `-sm`), `.nav-link`, `.tag`, `.label`, `.eyebrow`, `.card`, `.container-page`, loader, `.back-to-top`, `.cv-modal`). Tailwind detecta las clases solo; si las generas desde JS, escríbelas completas.
 - **Colores y modo oscuro**: variables CSS en `:root` de `globals.css`, redefinidas en `@media (prefers-color-scheme: dark)` y expuestas con `@theme inline` (`bg-bg`, `bg-surface`, `text-fg`, `text-fg-2`, `text-muted`, `text-subtle`, `border-line`, `bg-chip`, `text-brand`, `bg-brand-soft`, `text-on-brand-soft`, `bg-panel`, `bg-ink`, `text-ink-*`). Usa esas clases, no colores fijos. Breakpoint del menú: `md` (768px).
-- **HTML**: semántico (`section`, `article`, `ol`, `dl`). Cada sección del menú tiene un `id` que coincide con una entrada de `nav` en `cv.js`; `SiteHeader` marca con `aria-current` la última sección cuyo inicio pasó el 45% de la pantalla; al llegar al final de la página marca la última (por eso funciona aunque "Contacto" sea corta).
+- **HTML**: semántico (`section`, `article`, `ol`, `dl`). Cada sección del menú tiene un `id` que coincide con una entrada de `nav` en `cv.js` (la última, contacto, se dibuja como botón «Contactar»); `SiteHeader` marca con `aria-current` la última sección cuyo inicio pasó el 45% de la pantalla; al llegar al final de la página marca la última (por eso funciona aunque "Contacto" sea corta).
 - **Rutas a archivos de `public/`**: con basePath, Next no prefija los `<a href>` a archivos estáticos. Usa `process.env.SITE_BASE_PATH` (lo define `next.config.mjs`), como hace `pdfUrl` en `CvModal.jsx`.
 - **Loader**: `#page-loader` cubre la página hasta el evento `load` (máximo 8 s). Lo oculta el script inline del `<head>` en `layout.jsx`, que además pone la clase `js` en `<html>` (por eso `suppressHydrationWarning`). El script solo cambia clases, no elimina nodos, para no romper la hidratación. Sin JavaScript no se muestra.
 - **Ver CV**: `CvLink` abre el PDF en el `<dialog>` de `CvProvider` (pantalla completa en móvil) con botones para descargar o abrir en pestaña; el iframe usa `#toolbar=0&navpanes=0&view=FitH`. `#cv` en la URL abre el modal al cargar. Sin `<dialog>`, sin visor de PDF (`navigator.pdfViewerEnabled === false`) o sin JavaScript, el enlace descarga el archivo. Para actualizar el CV, reemplaza el PDF manteniendo el nombre.
-- **Impresión**: el bloque `@media print` al final de `globals.css` da formato de CV. Lo que no se imprime lleva `print:hidden` (menú, botones, cifras, "Áreas de experiencia", contacto); la línea de contacto impresa usa `hidden print:block`.
+- **Impresión**: el bloque `@media print` al final de `globals.css` da formato de CV. Lo que no se imprime lleva `print:hidden` (menú, botones, ficha rápida, áreas, contacto); lo que solo se imprime usa `hidden print:block` (nombre, línea de contacto, perfil completo y todas las funciones de cada cargo, que en pantalla muestra solo `highlights` y el resto en un `<details>`).
 - **Degradación**: el HTML exportado trae todo el contenido; sin JavaScript se ve igual, el menú queda visible y "Ver CV" descarga el PDF.
 - **Accesibilidad**: mantén `aria-controls`/`aria-expanded`/`aria-label` del botón del menú, el enlace "Saltar al contenido", `aria-hidden` en íconos decorativos, objetivos táctiles ≥ 44px y contraste suficiente en ambos temas.
 
 ## Contenido del CV
 
-La fuente de verdad del contenido es `docs/Curriculum_Vitae_Manuel_Henriquez_v2.docx`. Si el CV cambia, refleja el cambio en `app/data/cv.js` (incluido `personJsonLd`) y revisa las cifras de `stats` (años de experiencia: desde feb 2020; sector salud: sep 2021 – oct 2026, Hospital de Carabineros). La página es más reciente que el `.docx`: incluye el cargo actual (Analista Informático, Dirección de Bienestar de Carabineros de Chile, desde el 13 de octubre de 2026) y el término del cargo en el hospital (9 de octubre de 2026).
+La fuente de verdad del contenido es `docs/Curriculum_Vitae_Manuel_Henriquez_v2.docx`. Si el CV cambia, refleja el cambio en `app/data/cv.js` (incluido `personJsonLd`) y revisa `highlights` de cada cargo, `valueProps`, `person.pitch`/`role`/`workplace`/`focus` y las cifras de `stats` (años de experiencia: desde feb 2020; sector salud: sep 2021 – oct 2026, Hospital de Carabineros). La página es más reciente que el `.docx`: incluye el cargo actual (Analista Informático, Dirección de Bienestar de Carabineros de Chile, desde el 13 de octubre de 2026) y el término del cargo en el hospital (9 de octubre de 2026).
 
 No inventes proyectos, enlaces, cifras, logros ni tecnologías que no estén en el CV. Si falta un dato, déjalo como comentario en lugar de poner un placeholder visible.
 
@@ -82,7 +82,7 @@ URL pública (GitHub Pages): https://mhenriquezperalta.github.io/presentacion/ �
 
 Los pipelines (`.github/workflows/pages.yml`, `.gitlab-ci.yml`) ejecutan `pnpm install --frozen-lockfile` y `pnpm build` con `BASE_PATH=/presentacion`, y publican `out/` (GitLab lo renombra a `public/`). Solo se ejecutan en `main` / la rama por defecto: esta rama no se publica. Si cambias dependencias, sube también `pnpm-lock.yaml`.
 
-Esta rama es una prueba: no se fusiona a `develop` ni a `main` sin que Manuel elija entre esta propuesta y la de `dev_nuxtjs`.
+Esta rama es una prueba: no se fusiona a `develop` ni a `main` sin que Manuel elija entre esta propuesta y las de `dev_nextjs` y `dev_nuxtjs`.
 
 ## Notas para Claude Code
 

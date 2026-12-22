@@ -63,10 +63,10 @@ export default function SiteHeader() {
         </button>
         <div id="menu" className={`w-full md:w-auto${open ? ' is-open' : ''}`}>
           <ul className="flex flex-col gap-1 pt-3 md:flex-row md:items-center md:pt-0">
-            {nav.map(({ id, label }) => (
-              <li key={id}>
+            {nav.map(({ id, label }, i) => (
+              <li key={id} className={i === nav.length - 1 ? 'pt-2 md:pt-0 md:ps-2' : undefined}>
                 <a
-                  className="nav-link"
+                  className={i === nav.length - 1 ? 'btn btn-primary btn-sm' : 'nav-link'}
                   href={`#${id}`}
                   aria-current={active === id ? 'true' : undefined}
                   onClick={() => setOpen(false)}

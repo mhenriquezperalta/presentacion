@@ -18,7 +18,7 @@ Sitio de una sola página con la presentación profesional y el currículum de M
 
 ## Tecnologías (rama `dev_nextjs`)
 
-> Esta rama prueba una nueva propuesta de interfaz («Editorial técnico») construida con Next.js. El sitio publicado sigue siendo el de `main` (HTML + Tailwind CLI). La rama `dev_nuxtjs` tiene la misma propuesta en Nuxt.
+> Esta rama prueba la propuesta de interfaz «Ficha de candidato», orientada a reclutadores, construida con Next.js. El sitio publicado sigue siendo el de `main` (HTML + Tailwind CLI). La propuesta «Editorial técnico» está en `dev_nextjs` (Next) y `dev_nuxtjs` (Nuxt).
 
 | | Versión | Uso |
 |---|---|---|

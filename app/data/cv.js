@@ -16,6 +16,10 @@ export const person = {
   name: 'Manuel Alejandro Henríquez Peralta',
   shortName: 'Manuel Henríquez',
   kicker: 'Ingeniero en Informática · Chile',
+  pitch: 'Desarrollo backend que mantiene en marcha plataformas institucionales.',
+  role: 'Analista Informático',
+  workplace: 'Dirección de Bienestar de Carabineros de Chile',
+  focus: 'Backend · Full stack · APIs REST · SQL',
   lead:
     'Más de 6 años desarrollando, manteniendo e integrando sistemas de software y plataformas institucionales: aplicaciones web, APIs REST y bases de datos, con amplia experiencia en el sector salud.',
   email: 'mhenriquezperalta@gmail.com',
@@ -35,6 +39,34 @@ export const stats = [
   { value: '4', label: 'cursos de especialización desde 2024' },
 ];
 
+// "Qué aporto a tu equipo": resumen del perfil y de las funciones, sin datos nuevos.
+export const valueProps = [
+  {
+    title: 'Backend e integración',
+    icon: 'M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3',
+    points: [
+      'Aplicaciones web backend y full stack con PHP, Laravel, CodeIgniter y .NET.',
+      'Servicios web y APIs REST/SOAP para la interoperabilidad entre sistemas.',
+    ],
+  },
+  {
+    title: 'Datos confiables',
+    icon: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+    points: [
+      'Diseño y optimización de consultas en SQL Server, PostgreSQL y MySQL.',
+      'Módulos de informes, análisis e integración de datos.',
+    ],
+  },
+  {
+    title: 'Proyecto de punta a punta',
+    icon: 'M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6',
+    points: [
+      'Levantamiento de requerimientos, documentación técnica y contraparte técnica con proveedores.',
+      'Pruebas funcionales y de integración, soporte de servidores Linux y Windows.',
+    ],
+  },
+];
+
 export const profile = [
   'Ingeniero en Informática con experiencia en desarrollo, mantenimiento y evolución de sistemas de software, principalmente en entornos web y plataformas institucionales. Trabajo en backend y full stack con PHP, Laravel, CodeIgniter, JavaScript, jQuery, C# y .NET, además del diseño, desarrollo e integración de APIs REST y servicios web.',
   'He participado en soluciones informáticas para entornos hospitalarios: sistemas de telemedicina, reserva de horas, gestión de procesos clínicos y administrativos, e integración de sistemas y plataformas institucionales.',
@@ -47,6 +79,12 @@ export const experience = [
     current: true,
     role: 'Analista Informático',
     org: 'Dirección de Bienestar de Carabineros de Chile',
+    highlights: [
+      'Diseño, desarrollo y mantenimiento de aplicaciones web backend y full stack para plataformas institucionales.',
+      'Integración de servicios web y APIs REST/SOAP para la interoperabilidad de sistemas.',
+      'Contraparte técnica en iniciativas tecnológicas y asesoría a la dirección en TI y transformación digital.',
+      'Administración de servidores Linux y Windows, seguridad informática y gestión de accesos.',
+    ],
     tasks: [
       'Levantamiento, análisis y documentación de requerimientos funcionales y técnicos.',
       'Diseño, desarrollo y mantenimiento de aplicaciones web backend y full stack para plataformas institucionales.',
@@ -68,6 +106,13 @@ export const experience = [
     when: 'Sep 2021 – Oct 2026',
     role: 'Desarrollador Web / Ingeniero en Informática',
     org: 'Hospital de Carabineros',
+    duration: '5 años',
+    highlights: [
+      'Soluciones para telemedicina, reserva de horas, gestión hospitalaria y otros procesos institucionales.',
+      'Backend y full stack con PHP, Laravel, CodeIgniter, JavaScript y jQuery; funcionalidades en .NET (C# y VB.NET).',
+      'Gestión de proyectos: requerimientos, definición de soluciones, seguimiento y coordinación de equipos.',
+      'Mejoras de eficiencia, mantenibilidad y continuidad operativa; resolución de incidentes.',
+    ],
     tasks: [
       'Desarrollo, mantenimiento y evolución de sistemas web institucionales para la gestión de procesos hospitalarios.',
       'Diseño, desarrollo e integración de servicios web y APIs REST para la interoperabilidad entre sistemas.',
@@ -84,6 +129,10 @@ export const experience = [
     when: 'Feb 2020 – Sep 2020',
     role: 'Analista Programador',
     org: 'Indexar',
+    highlights: [
+      'Desarrollo y mantenimiento de aplicaciones y soluciones informáticas.',
+      'Análisis y resolución de requerimientos técnicos y funcionales.',
+    ],
     tasks: [
       'Desarrollo y mantenimiento de aplicaciones y soluciones informáticas.',
       'Análisis y resolución de requerimientos técnicos y funcionales.',
@@ -140,12 +189,13 @@ export const socials = [
   { label: 'GitLab', href: 'https://gitlab.com/mhenriquezperalta' },
 ];
 
+// La última entrada (contacto) se muestra como botón en la cabecera.
 export const nav = [
-  { id: 'perfil', label: 'Perfil' },
-  { id: 'experiencia', label: 'Experiencia' },
-  { id: 'competencias', label: 'Competencias' },
+  { id: 'aporte', label: 'Qué aporto' },
+  { id: 'trayectoria', label: 'Trayectoria' },
+  { id: 'stack', label: 'Stack' },
   { id: 'formacion', label: 'Formación' },
-  { id: 'contacto', label: 'Contacto' },
+  { id: 'contacto', label: 'Contactar' },
 ];
 
 export const personJsonLd = {
