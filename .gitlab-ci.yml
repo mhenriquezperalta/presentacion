@@ -3,7 +3,9 @@
 # URL resultante: https://<usuario-o-grupo>.gitlab.io/<repositorio>/
 pages:
   stage: deploy
-  image: node:22-alpine
+  # Imagen fijada por digest (la etiqueta 22-alpine cambia con cada parche de Node).
+  # Para actualizar, obtén el digest nuevo de node:22-alpine en Docker Hub.
+  image: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
   variables:
     COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
     BASE_PATH: /presentacion
