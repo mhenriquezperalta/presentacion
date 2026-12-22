@@ -26,10 +26,12 @@ export const viewport = {
   ],
 };
 
-// Marca que hay JavaScript (menú móvil, loader y "Volver arriba" dependen de la clase js)
-// y oculta el loader al terminar la carga, con un máximo de 8 s. Va en el <head> y no en un
-// componente para que el loader no quede pegado si la hidratación falla.
-const headScript = `(function(){document.documentElement.classList.add('js');
+// Marca que hay JavaScript (menú móvil, loader, "Volver arriba" y botón de tema dependen de la
+// clase js), aplica el tema guardado por ThemeToggle antes de pintar (sin parpadeo) y oculta el
+// loader al terminar la carga, con un máximo de 8 s. Va en el <head> y no en un componente para
+// que el loader no quede pegado si la hidratación falla.
+const headScript = `(function(){var d=document.documentElement;d.classList.add('js');
+try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t;}catch(e){}
 var hide=function(){var l=document.getElementById('page-loader');if(l)l.classList.add('is-hidden');};
 window.addEventListener('load',hide);setTimeout(hide,8000);})();`;
 

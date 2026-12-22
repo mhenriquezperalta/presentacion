@@ -1,63 +1,41 @@
 /*
  * Estilos del sitio (Tailwind CSS 4, compilado por Next con @tailwindcss/postcss).
- * Propuesta «Ficha de candidato»: azul marino + azul, tema claro y oscuro según el sistema.
+ * Propuesta «Ficha de candidato»: azul marino + azul, tema claro y oscuro (sistema o botón de tema).
  */
 @import "tailwindcss";
 
 :root {
-  --bg: #f5f7fb;          /* fondo */
-  --surface: #ffffff;     /* franjas alternas y tarjetas */
-  --fg: #0b1a30;          /* títulos */
-  --fg-2: #3a4a63;        /* texto de lectura */
-  --muted: #3a4a63;       /* texto secundario */
-  --subtle: #5b6880;      /* etiquetas, fechas */
-  --line: #dce2ec;
-  --chip: #eef2f8;        /* hover del menú */
-  --tag-line: #dce2ec;
-  --brand: #1f4fd1;
-  --brand-hover: #163a9e;
-  --brand-soft: #e6edfd;
-  --on-brand-soft: #1f4fd1;
-  --brand-line: #b9c9f2;  /* borde del cargo actual */
-  --on-brand: #ffffff;
-  --ok: #0e6b3e;          /* "Cargo actual" */
-  --ok-soft: #e3f4ea;
-  --panel: #0b1a30;       /* ficha rápida de la portada */
-  --ink: #0b1a30;         /* banda de contacto */
+  /* Cada color es light-dark(claro, oscuro): manda color-scheme. Sin elección guardada sigue
+     al sistema; el botón de tema pone data-theme="light" o "dark" en <html> (ThemeToggle). */
+  color-scheme: light dark;
+  --bg: light-dark(#f5f7fb, #0a1220); /* fondo */
+  --surface: light-dark(#ffffff, #101b2e); /* franjas alternas y tarjetas */
+  --fg: light-dark(#0b1a30, #eef2f8); /* títulos */
+  --fg-2: light-dark(#3a4a63, #b8c4d6); /* texto de lectura */
+  --muted: light-dark(#3a4a63, #b8c4d6); /* texto secundario */
+  --subtle: light-dark(#5b6880, #93a1b8); /* etiquetas, fechas */
+  --line: light-dark(#dce2ec, #22324d);
+  --chip: light-dark(#eef2f8, #15233b); /* hover del menú */
+  --tag-line: light-dark(#dce2ec, #2a3d5e);
+  --brand: light-dark(#1f4fd1, #8fb2ff);
+  --brand-hover: light-dark(#163a9e, #b9ceff);
+  --brand-soft: light-dark(#e6edfd, #1a2c52);
+  --on-brand-soft: light-dark(#1f4fd1, #9dbbff);
+  --brand-line: light-dark(#b9c9f2, #34509a); /* borde del cargo actual */
+  --on-brand: light-dark(#ffffff, #0a1220);
+  --ok: light-dark(#0e6b3e, #7fdba8); /* "Cargo actual" */
+  --ok-soft: light-dark(#e3f4ea, #12382a);
+  --panel: light-dark(#0b1a30, #15233b); /* ficha rápida de la portada */
+  --ink: light-dark(#0b1a30, #101b2e); /* banda de contacto */
   --ink-fg: #e8eef8;
   --ink-muted: #c3cedf;
   --ink-faint: #a9b6cc;
   --ink-accent: #9dbbff;
   --ink-line: #3a5078;
-  --ink-rule: #22375a;
-  color-scheme: light;
+  --ink-rule: light-dark(#22375a, #22324d);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0a1220;
-    --surface: #101b2e;
-    --fg: #eef2f8;
-    --fg-2: #b8c4d6;
-    --muted: #b8c4d6;
-    --subtle: #93a1b8;
-    --line: #22324d;
-    --chip: #15233b;
-    --tag-line: #2a3d5e;
-    --brand: #8fb2ff;
-    --brand-hover: #b9ceff;
-    --brand-soft: #1a2c52;
-    --on-brand-soft: #9dbbff;
-    --brand-line: #34509a;
-    --on-brand: #0a1220;
-    --ok: #7fdba8;
-    --ok-soft: #12382a;
-    --panel: #15233b;
-    --ink: #101b2e;
-    --ink-rule: #22324d;
-    color-scheme: dark;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 /* Utilidades: bg-bg, bg-surface, text-fg, text-fg-2, text-muted, text-subtle, border-line, bg-chip,
    text-brand, bg-brand-soft, text-on-brand-soft, border-brand-line, text-ok, bg-ok-soft, bg-panel, bg-ink,
@@ -191,7 +169,7 @@
 
 /* Impresión (Ctrl+P): sale como currículum. Lo que no se imprime lleva print:hidden. */
 @media print {
-  :root {
+  :root, :root[data-theme] {
     --bg: #fff; --surface: #fff; --fg: #000; --fg-2: #111; --muted: #333; --subtle: #444;
     --line: #ccc; --chip: #fff; --tag-line: #bbb; --brand: #1f4fd1; --brand-soft: #fff; --on-brand-soft: #1f4fd1;
     --brand-line: #ccc; --ok: #000; --ok-soft: #fff; --panel: #fff;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { nav, person } from '../data/cv';
+import ThemeToggle from './ThemeToggle';
 
 // Cabecera: menú móvil (aria-expanded) y sección visible marcada con aria-current.
 // Sin JavaScript el menú queda siempre visible (la regla .js #menu solo aplica con JS).
@@ -49,19 +50,23 @@ export default function SiteHeader() {
           <span className="brand-mark" aria-hidden="true">MH</span>
           <span className="font-display text-lg font-bold">{person.shortName}</span>
         </a>
-        <button
-          type="button"
-          className="grid size-11 place-items-center rounded-lg border border-line text-fg md:hidden"
-          aria-controls="menu"
-          aria-expanded={open}
-          aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" viewBox="0 0 24 24" aria-hidden="true">
-            <path d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
-          </svg>
-        </button>
-        <div id="menu" className={`w-full md:w-auto${open ? ' is-open' : ''}`}>
+        {/* Tema + botón del menú: junto a la marca en móvil, al final de la barra en escritorio. */}
+        <div className="flex items-center gap-2 md:order-last">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="grid size-11 place-items-center rounded-lg border border-line text-fg md:hidden"
+            aria-controls="menu"
+            aria-expanded={open}
+            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
+            </svg>
+          </button>
+        </div>
+        <div id="menu" className={`w-full md:ms-auto md:w-auto${open ? ' is-open' : ''}`}>
           <ul className="flex flex-col gap-1 pt-3 md:flex-row md:items-center md:pt-0">
             {nav.map(({ id, label }, i) => (
               <li key={id} className={i === nav.length - 1 ? 'pt-2 md:pt-0 md:ps-2' : undefined}>

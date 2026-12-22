@@ -45,7 +45,7 @@ Los pipelines compilan con `BASE_PATH=/presentacion`, porque el sitio vive en es
 ```
 app/layout.jsx, app/page.jsx   ← estructura de la página, metadatos y secciones
 app/data/cv.js                 ← todo el contenido del CV
-app/components/                ← menú, "Volver arriba" y modal del CV (componentes de cliente)
+app/components/                ← menú, botón de tema, "Volver arriba" y modal del CV (componentes de cliente)
 app/globals.css                ← colores (claro y oscuro), componentes e impresión
 public/assets/docs/…pdf        ← CV que muestra el modal
 next.config.mjs                ← export estático y basePath

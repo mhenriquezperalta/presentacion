@@ -18,7 +18,7 @@ app/
   page.jsx                   ← la página completa (secciones, JSON-LD Person)
   globals.css                ← Tailwind 4: colores claro/oscuro, componentes, loader, modal, impresión
   data/cv.js                 ← TODO el contenido del CV (textos, cargos, cursos, enlaces, menú, JSON-LD)
-  components/                ← componentes de cliente: SiteHeader (menú + sección activa), BackToTop, CvModal (CvProvider + CvLink)
+  components/                ← componentes de cliente: SiteHeader (menú + sección activa), ThemeToggle (botón de tema), BackToTop, CvModal (CvProvider + CvLink)
   icon.svg                   ← favicon "MH"
 public/                      ← archivos estáticos servidos tal cual en la raíz
   assets/docs/Curriculum_Vitae_Manuel_Henriquez.pdf ← CV que muestra "Ver CV (PDF)"
@@ -55,13 +55,13 @@ No hay tests ni linter. Verifica los cambios con `pnpm build` y revisando la pá
 - **Contenido en datos**: los textos del CV viven en `app/data/cv.js`; los componentes solo los recorren. Para cambiar un cargo, curso o enlace edita ese archivo, no el JSX.
 - **Server y client components**: `page.jsx` y `layout.jsx` son server components (se renderizan al compilar). Lo que necesita estado o eventos del navegador va en `app/components/` con `'use client'`. El año del footer se calcula al compilar.
 - **Tailwind CSS 4**: clases de utilidad en el JSX. Lo que se repite o Tailwind no resuelve va en `app/globals.css` (capa `components`: `.btn` (`-primary`, `-outline`, `-ink`, `-light`, `-sm`), `.nav-link`, `.tag`, `.label`, `.eyebrow`, `.card`, `.container-page`, loader, `.back-to-top`, `.cv-modal`). Tailwind detecta las clases solo; si las generas desde JS, escríbelas completas.
-- **Colores y modo oscuro**: variables CSS en `:root` de `globals.css`, redefinidas en `@media (prefers-color-scheme: dark)` y expuestas con `@theme inline` (`bg-bg`, `bg-surface`, `text-fg`, `text-fg-2`, `text-muted`, `text-subtle`, `border-line`, `bg-chip`, `text-brand`, `bg-brand-soft`, `text-on-brand-soft`, `bg-panel`, `bg-ink`, `text-ink-*`). Usa esas clases, no colores fijos. Breakpoint del menú: `md` (768px).
+- **Colores y modo oscuro**: variables CSS en `:root` de `globals.css`, cada una como `light-dark(claro, oscuro)`, expuestas con `@theme inline`. El tema lo decide `color-scheme`: por defecto sigue al sistema; `ThemeToggle` pone `data-theme="light"|"dark"` en `<html>` y lo guarda en `localStorage` (`theme`), y el script del `<head>` lo aplica antes de pintar. Para cambiar un color edita los dos valores del `light-dark()` (`bg-bg`, `bg-surface`, `text-fg`, `text-fg-2`, `text-muted`, `text-subtle`, `border-line`, `bg-chip`, `text-brand`, `bg-brand-soft`, `text-on-brand-soft`, `bg-panel`, `bg-ink`, `text-ink-*`). Usa esas clases, no colores fijos. Breakpoint del menú: `md` (768px).
 - **HTML**: semántico (`section`, `article`, `ol`, `dl`). Cada sección del menú tiene un `id` que coincide con una entrada de `nav` en `cv.js` (la última, contacto, se dibuja como botón «Contactar»); `SiteHeader` marca con `aria-current` la última sección cuyo inicio pasó el 45% de la pantalla; al llegar al final de la página marca la última (por eso funciona aunque "Contacto" sea corta).
 - **Rutas a archivos de `public/`**: con basePath, Next no prefija los `<a href>` a archivos estáticos. Usa `process.env.SITE_BASE_PATH` (lo define `next.config.mjs`), como hace `pdfUrl` en `CvModal.jsx`.
 - **Loader**: `#page-loader` cubre la página hasta el evento `load` (máximo 8 s). Lo oculta el script inline del `<head>` en `layout.jsx`, que además pone la clase `js` en `<html>` (por eso `suppressHydrationWarning`). El script solo cambia clases, no elimina nodos, para no romper la hidratación. Sin JavaScript no se muestra.
 - **Ver CV**: `CvLink` abre el PDF en el `<dialog>` de `CvProvider` (pantalla completa en móvil) con botones para descargar o abrir en pestaña; el iframe usa `#toolbar=0&navpanes=0&view=FitH`. `#cv` en la URL abre el modal al cargar. Sin `<dialog>`, sin visor de PDF (`navigator.pdfViewerEnabled === false`) o sin JavaScript, el enlace descarga el archivo. Para actualizar el CV, reemplaza el PDF manteniendo el nombre.
 - **Impresión**: el bloque `@media print` al final de `globals.css` da formato de CV. Lo que no se imprime lleva `print:hidden` (menú, botones, ficha rápida, áreas, contacto); lo que solo se imprime usa `hidden print:block` (nombre, línea de contacto, perfil completo y todas las funciones de cada cargo, que en pantalla muestra solo `highlights` y el resto en un `<details>`).
-- **Degradación**: el HTML exportado trae todo el contenido; sin JavaScript se ve igual, el menú queda visible y "Ver CV" descarga el PDF.
+- **Degradación**: el HTML exportado trae todo el contenido; sin JavaScript se ve igual (con el tema del sistema y sin botón de tema), el menú queda visible y "Ver CV" descarga el PDF.
 - **Accesibilidad**: mantén `aria-controls`/`aria-expanded`/`aria-label` del botón del menú, el enlace "Saltar al contenido", `aria-hidden` en íconos decorativos, objetivos táctiles ≥ 44px y contraste suficiente en ambos temas.
 
 ## Contenido del CV
@@ -88,6 +88,6 @@ Esta rama es una prueba: no se fusiona a `develop` ni a `main` sin que Manuel el
 
 - Responde y escribe contenido en español.
 - Para revisar cambios visuales: `pnpm build`, sirve `out/` desde fuera de la carpeta (`python -m http.server 8010 --directory <copia de out>`: un servidor con cwd dentro de `out/` bloquea el siguiente build en Windows) y usa Chrome headless (`C:/Program Files/Google/Chrome/Application/chrome.exe --headless=new --user-data-dir=<scratchpad>/chrome-profile --screenshot=... --window-size=1280,6000`). Sin `--user-data-dir` propio Chrome puede no generar el archivo.
-- Chrome headless toma el tema de Windows (oscuro). Para capturar el tema claro, sirve una copia de `out/` con `prefers-color-scheme:dark` reemplazado en el CSS; para ver la impresión, reemplaza `@media print` por `@media all` en una copia y captura a 794px de ancho.
+- Chrome headless toma el tema de Windows (oscuro). Para capturar el tema claro, agrega a una copia de `out/` una página que haga `localStorage.setItem('theme','light')` y redirija a `index.html` (mismo origen; el perfil de Chrome lo recuerda); para ver la impresión, reemplaza `@media print` por `@media all` en una copia y captura a 794px de ancho.
 - Guarda capturas, copias y PDFs de prueba en el scratchpad, nunca dentro del proyecto.
 - Para probar el modal del CV usa `--force-prefers-reduced-motion` y `#cv` en la URL; Chrome headless no dibuja el contenido del PDF.
