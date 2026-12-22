@@ -16,3 +16,8 @@ next-env.d.ts
 
 # Respaldos locales (p. ej. tmp/version-bootstrap)
 tmp/
+
+# Restos de builds de la rama dev_nuxtjs (Tailwind escanea lo que no está ignorado)
+.nuxt/
+.output/
+dist/

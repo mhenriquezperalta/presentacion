@@ -68,7 +68,7 @@ export default function SiteHeader({ nav, brand, labels, switchLang }) {
             </svg>
           </button>
         </div>
-        <div id="menu" className={`w-full md:ms-auto md:w-auto${open ? ' is-open' : ''}`}>
+        <div id="menu" className={`w-full md:ms-auto md:w-auto ${open ? 'is-open' : ''}`}>
           <ul className="flex flex-col gap-1 pt-3 md:flex-row md:items-center md:pt-0">
             {nav.map(({ id, label }, i) => (
               <li key={id} className={i === nav.length - 1 ? 'pt-2 md:pt-0 md:ps-2' : undefined}>
